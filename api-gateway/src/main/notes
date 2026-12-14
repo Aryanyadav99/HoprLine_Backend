@@ -1,0 +1,3 @@
+How to make Api gateway in SpringBoot
+1. SpringCould Gateway : add dependency
+2.configure routing rules in application.yml
