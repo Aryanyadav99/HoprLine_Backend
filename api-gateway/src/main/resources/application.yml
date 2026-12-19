@@ -8,7 +8,7 @@
 
 
 server:
-  port: 8080  #gateway port  .. not add auth here
+  port: ${PORT:8080} #gateway port  .. not add auth here
 
 spring:
   application:
@@ -27,15 +27,16 @@ spring:
 
 
         - id: auth-service  #unique identifier for the route
-          uri: http://localhost:8081  # destination service URL
+          uri:uri: ${AUTH_SERVICE_URL:http://localhost:8081}
+          # destination service URL
           predicates:  # define which requests should be routed to this service
             - Path=/api/users/**
         - id: catalog-service
-          uri: http://localhost:8082
+          uri: ${CATALOG_SERVICE_URL:http://localhost:8082}
           predicates:
             - Path=/api/buses/**, /api/route/**, /api/schedule/**
         - id: booking-service
-          uri: http://localhost:8083
+          uri: ${BOOKING_SERVICE_URL:http://localhost:8083}
           predicates:
             - Path=/api/seats/**, /api/reservations/**
       globalcors:      # central point to handle CORS for all routes, instead of handling in each service separately
@@ -45,6 +46,7 @@ spring:
               - http://localhost:3000
               - http://localhost:5173
               - http://localhost:4200
+              - ${FRONTEND_URL:http://localhost:5173}
             allowedMethods:
               - GET
               - POST

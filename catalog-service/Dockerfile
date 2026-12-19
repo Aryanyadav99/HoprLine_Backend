@@ -11,5 +11,5 @@ FROM eclipse-temurin:17-jre
 WORKDIR /app
 COPY --from=build /app/target/catalog-service-0.0.1-SNAPSHOT.jar app.jar
 EXPOSE 8082
-ENV JAVA_TOOL_OPTIONS="-Xmx512m"
+ENV JAVA_TOOL_OPTIONS="-Xmx384m"
 ENTRYPOINT ["java", "-jar", "/app/app.jar"]

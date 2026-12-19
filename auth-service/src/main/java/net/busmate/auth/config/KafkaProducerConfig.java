@@ -19,11 +19,23 @@ public class KafkaProducerConfig {
 
     @Value("${spring.kafka.bootstrap-servers}")
     private String bootstrapServers;
+    @Value("${KAFKA_USERNAME:}")
+    private String kafkaUsername;
+
+    @Value("${KAFKA_PASSWORD:}")
+    private String kafkaPassword;
 
     @Bean
     public ProducerFactory<String, OtpRequestedEvent> otpProducerFactory() {
         Map<String, Object> props = new HashMap<>();
         props.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapServers);
+        if (!kafkaUsername.isBlank()) {
+            props.put("security.protocol", "SASL_SSL");
+            props.put("sasl.mechanism", "SCRAM-SHA-256");
+            props.put("sasl.jaas.config",
+                    "org.apache.kafka.common.security.scram.ScramLoginModule required username=\""
+                            + kafkaUsername + "\" password=\"" + kafkaPassword + "\";");
+        }
         props.put(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class);
         props.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, JsonSerializer.class);
         // Wait for all in-sync replicas; retries make a transient blip non-fatal.
