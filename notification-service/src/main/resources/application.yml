@@ -1,0 +1,26 @@
+# Notification Service - 8084 - NO database (stateless)
+# Deploy-ready: every value comes from environment variables.
+server:
+  port: ${PORT:8084}
+
+spring:
+  application:
+    name: notification-service
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+  mail:
+    host: ${MAIL_HOST:smtp.gmail.com}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:you@example.com}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
+app:
+  mail:
+    # Verified sender address (your Gmail verified in Brevo).
+    from: ${MAIL_FROM:you@example.com}

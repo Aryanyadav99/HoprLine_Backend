@@ -27,7 +27,7 @@ spring:
 
 
         - id: auth-service  #unique identifier for the route
-          uri:uri: ${AUTH_SERVICE_URL:http://localhost:8081}
+          uri: ${AUTH_SERVICE_URL:http://localhost:8081}
           # destination service URL
           predicates:  # define which requests should be routed to this service
             - Path=/api/users/**
