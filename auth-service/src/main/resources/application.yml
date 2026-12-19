@@ -1,0 +1,47 @@
+# Auth Service — 8081 — database: auth_db
+# All secrets come from environment variables. Copy ../.env.example to .env
+# and fill it in — never commit real values.
+server:
+  port: 8081
+
+spring:
+  application:
+    name: auth-service
+  datasource:
+    url: jdbc:postgresql://localhost:5432/auth_db
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:postgres}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+  # JWT — SAME secret in every service (decision 4A). Generate a long random
+  # one: openssl rand -base64 48  (must be >= 32 bytes for HS256)
+  app:
+    jwtSecret: ${JWT_SECRET_KEY:change-me-to-a-long-random-secret-at-least-32-chars}
+    # 15 minutes: short-lived on purpose. Other services trust the signed
+    # token without calling Auth, so this bounds how long a deleted or
+    # banned user can keep acting. Matches cookie access-max-age (900s).
+    jwtExpirationMs: 900000
+    jwtRefreshMs: 604800000
+  ecom:
+    app:
+      jwtCookieName: springBootEcom
+
+security:
+  cookie:
+    access-max-age: 900
+    refresh-max-age: 604800
+
+# Admin account: whichever email registers with this address becomes admin
+# (same behaviour as the monolith's collab.admin.email).
+collab:
+  admin:
+    email: ${ADMIN_EMAIL:admin@busmate.local}

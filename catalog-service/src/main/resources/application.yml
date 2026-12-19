@@ -1,0 +1,25 @@
+# Catalog Service — 8082 — database: catalog_db
+server:
+  port: 8082
+
+spring:
+  application:
+    name: catalog-service
+  datasource:
+    url: jdbc:postgresql://localhost:5432/catalog_db
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:postgres}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+  # Verify-only: same secret as Auth (decision 4A). Catalog never issues tokens.
+  app:
+    jwtSecret: ${JWT_SECRET_KEY:change-me-to-a-long-random-secret-at-least-32-chars}

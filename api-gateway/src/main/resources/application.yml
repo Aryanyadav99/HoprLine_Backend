@@ -1,0 +1,55 @@
+
+#Some imp points to note:
+
+# Auth is checked by each service itself with the shared JWT secret.
+# R1 mode: services run in IntelliJ on localhost, so routes point at localhost.
+# Docker mode: change the URIs to http://auth-service:8081 etc.
+
+
+
+server:
+  port: 8080  #gateway port  .. not add auth here
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      discovery:
+        locator:
+          enabled: false   # make true if you add Eureka later
+      routes:
+
+
+        # NOTE: /internal/** endpoints are deliberately NOT routed here.
+        # They are service-to-service only (Booking calls Auth/Catalog
+        # directly on localhost:8081/8082) and must not be public.
+
+
+        - id: auth-service  #unique identifier for the route
+          uri: http://localhost:8081  # destination service URL
+          predicates:  # define which requests should be routed to this service
+            - Path=/api/users/**
+        - id: catalog-service
+          uri: http://localhost:8082
+          predicates:
+            - Path=/api/buses/**, /api/route/**, /api/schedule/**
+        - id: booking-service
+          uri: http://localhost:8083
+          predicates:
+            - Path=/api/seats/**, /api/reservations/**
+      globalcors:      # central point to handle CORS for all routes, instead of handling in each service separately
+        cors-configurations:
+          '[/**]':
+            allowedOrigins:
+              - http://localhost:3000
+              - http://localhost:5173
+              - http://localhost:4200
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - DELETE
+              - OPTIONS
+            allowedHeaders: "*"
+            allowCredentials: true
