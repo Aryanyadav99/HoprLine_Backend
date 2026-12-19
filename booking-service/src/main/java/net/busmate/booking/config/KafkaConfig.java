@@ -29,6 +29,9 @@ public class KafkaConfig {
     @Value("${KAFKA_PASSWORD:}")
     private String kafkaPassword;
 
+    @Value("${KAFKA_CA_CERT:}")
+    private String kafkaCaCert;
+
     @Bean
     public ProducerFactory<String, BookingConfirmedEvent> bookingProducerFactory() {
         Map<String, Object> props = new HashMap<>();
@@ -39,6 +42,8 @@ public class KafkaConfig {
             props.put("sasl.jaas.config",
                     "org.apache.kafka.common.security.scram.ScramLoginModule required username=\""
                             + kafkaUsername + "\" password=\"" + kafkaPassword + "\";");
+            props.put("ssl.truststore.type", "PEM");
+            props.put("ssl.truststore.certificates", kafkaCaCert);
         }
         props.put(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class);
         props.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, JsonSerializer.class);
@@ -65,6 +70,8 @@ public class KafkaConfig {
             props.put("sasl.jaas.config",
                     "org.apache.kafka.common.security.scram.ScramLoginModule required username=\""
                             + kafkaUsername + "\" password=\"" + kafkaPassword + "\";");
+            props.put("ssl.truststore.type", "PEM");
+            props.put("ssl.truststore.certificates", kafkaCaCert);
         }
         props.put(ConsumerConfig.GROUP_ID_CONFIG, "booking-service");
         props.put(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class);

@@ -24,6 +24,8 @@ public class KafkaProducerConfig {
 
     @Value("${KAFKA_PASSWORD:}")
     private String kafkaPassword;
+    @Value("${KAFKA_CA_CERT:}")
+    private String kafkaCaCert;
 
     @Bean
     public ProducerFactory<String, OtpRequestedEvent> otpProducerFactory() {
@@ -35,6 +37,8 @@ public class KafkaProducerConfig {
             props.put("sasl.jaas.config",
                     "org.apache.kafka.common.security.scram.ScramLoginModule required username=\""
                             + kafkaUsername + "\" password=\"" + kafkaPassword + "\";");
+            props.put("ssl.truststore.type", "PEM");
+            props.put("ssl.truststore.certificates", kafkaCaCert);
         }
         props.put(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class);
         props.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, JsonSerializer.class);
