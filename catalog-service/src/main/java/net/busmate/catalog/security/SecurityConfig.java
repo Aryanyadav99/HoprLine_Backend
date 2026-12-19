@@ -31,6 +31,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/actuator/health", "/health").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/schedule/**").permitAll()
+                        .requestMatchers(HttpMethod.HEAD, "/api/schedule/**").permitAll()
                         .anyRequest().authenticated())
                 .addFilterBefore(
                         new JwtAuthFilter(jwtUtil),
